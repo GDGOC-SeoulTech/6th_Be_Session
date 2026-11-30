@@ -13,8 +13,7 @@ public enum ErrorCode {
     LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 올바르지 않습니다."),
     MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "회원을 찾을 수 없습니다."),
     FORBIDDEN(HttpStatus.FORBIDDEN, "권한이 없습니다."),
-    PASSWORD_TOO_LONG(HttpStatus.BAD_REQUEST, "비밀번호는 UTF-8 기준 72바이트 이하여야 합니다."),
-    SESSION_STEP_PENDING(HttpStatus.NOT_IMPLEMENTED, "세션 06 실습 코드를 작성해 주세요.");
+    PASSWORD_TOO_LONG(HttpStatus.BAD_REQUEST, "비밀번호는 UTF-8 기준 72바이트 이하여야 합니다.");
 
     private final HttpStatus status;
     private final String message;

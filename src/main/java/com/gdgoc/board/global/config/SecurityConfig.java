@@ -1,5 +1,6 @@
 package com.gdgoc.board.global.config;
 
+import com.gdgoc.board.global.jwt.JwtAuthenticationFilter;
 import com.gdgoc.board.global.jwt.JwtProvider;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +14,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -38,7 +40,7 @@ public class SecurityConfig {
                     response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 }));
-        // TODO [세션 06 · 6-2] JWT 필터를 UsernamePasswordAuthenticationFilter 앞에 등록합니다.
+        http.addFilterBefore(new JwtAuthenticationFilter(jwtProvider), UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 

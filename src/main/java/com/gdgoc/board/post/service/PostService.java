@@ -3,6 +3,7 @@ package com.gdgoc.board.post.service;
 import com.gdgoc.board.comment.repository.CommentRepository;
 import com.gdgoc.board.global.exception.CustomException;
 import com.gdgoc.board.global.exception.ErrorCode;
+import com.gdgoc.board.member.domain.Member;
 import com.gdgoc.board.member.repository.MemberRepository;
 import com.gdgoc.board.post.domain.Post;
 import com.gdgoc.board.post.dto.PostCreateRequest;
@@ -29,8 +30,10 @@ public class PostService {
 
     @Transactional
     public PostResponse create(Long memberId, PostCreateRequest request) {
-        // TODO [세션 06 · 6-3] 회원을 조회하고 작성자가 연결된 게시글을 저장합니다.
-        throw new CustomException(ErrorCode.SESSION_STEP_PENDING);
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new CustomException(ErrorCode.MEMBER_NOT_FOUND));
+        Post post = postRepository.save(request.toEntity(member));
+        return PostResponse.from(post);
     }
 
     public PostPageResponse findAll(Pageable pageable) {

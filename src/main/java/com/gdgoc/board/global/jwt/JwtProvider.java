@@ -1,7 +1,7 @@
 package com.gdgoc.board.global.jwt;
 
-import com.gdgoc.board.global.exception.CustomException;
-import com.gdgoc.board.global.exception.ErrorCode;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
@@ -10,6 +10,8 @@ import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+import java.time.Instant;
+import java.util.Date;
 import java.util.Optional;
 
 @Component
@@ -31,14 +33,27 @@ public class JwtProvider {
     }
 
     public String createToken(Long memberId) {
-        // TODO [세션 06 · 5-2] 회원 ID, 발급 시각, 만료 시각을 담고 HS256으로 서명합니다.
-        throw new CustomException(ErrorCode.SESSION_STEP_PENDING);
+        Instant now = Instant.now();
+        return Jwts.builder()
+                .subject(memberId.toString())
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plusMillis(expirationMs)))
+                .signWith(key, Jwts.SIG.HS256)
+                .compact();
     }
 
     public Optional<Long> getMemberId(String token) {
-        // TODO [세션 06 · 5-2] 서명과 만료를 검증한 뒤 sub에서 양수 회원 ID를 읽습니다.
-        // 검증 실패 시 빈 Optional을 반환합니다.
-        return Optional.empty();
+        try {
+            Claims claims = parser.parseSignedClaims(token).getPayload();
+            if (claims.getExpiration() == null) {
+                return Optional.empty();
+            }
+
+            long memberId = Long.parseLong(claims.getSubject());
+            return memberId > 0 ? Optional.of(memberId) : Optional.empty();
+        } catch (JwtException | IllegalArgumentException exception) {
+            return Optional.empty();
+        }
     }
 
     private static SecretKey decodeKey(String secret) {

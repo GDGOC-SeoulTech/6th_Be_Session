@@ -49,8 +49,9 @@ public class Post extends BaseEntity {
     }
 
     public void validateAuthor(Long memberId) {
-        // TODO [세션 06 · 7] 작성자가 없거나 요청한 회원과 다르면 FORBIDDEN 응답을 보냅니다.
-        throw new CustomException(ErrorCode.SESSION_STEP_PENDING);
+        if (author == null || !author.getId().equals(memberId)) {
+            throw new CustomException(ErrorCode.FORBIDDEN);
+        }
     }
 
     public void update(String title, String content) {
