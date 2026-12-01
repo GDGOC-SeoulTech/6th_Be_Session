@@ -1,6 +1,9 @@
 package com.gdgoc.board.post.service;
 
 import com.gdgoc.board.comment.repository.CommentRepository;
+import com.gdgoc.board.global.exception.CustomException;
+import com.gdgoc.board.global.exception.ErrorCode;
+import com.gdgoc.board.member.repository.MemberRepository;
 import com.gdgoc.board.post.domain.Post;
 import com.gdgoc.board.post.dto.PostCreateRequest;
 import com.gdgoc.board.post.dto.PostPageResponse;
@@ -22,11 +25,12 @@ public class PostService {
     private final PostRepository postRepository;
 
     private final CommentRepository commentRepository;
+    private final MemberRepository memberRepository;
 
     @Transactional
-    public PostResponse create(PostCreateRequest request) {
-        Post post = postRepository.save(request.toEntity());
-        return PostResponse.from(post);
+    public PostResponse create(Long memberId, PostCreateRequest request) {
+        // TODO [세션 06 · 6-3] 회원을 조회하고 작성자가 연결된 게시글을 저장합니다.
+        throw new CustomException(ErrorCode.SESSION_STEP_PENDING);
     }
 
     public PostPageResponse findAll(Pageable pageable) {
@@ -38,15 +42,17 @@ public class PostService {
     }
 
     @Transactional
-    public PostResponse update(Long postId, PostUpdateRequest request) {
+    public PostResponse update(Long memberId, Long postId, PostUpdateRequest request) {
         Post post = getPost(postId);
+        post.validateAuthor(memberId);
         post.update(request.title(), request.content());
         return PostResponse.from(post);
     }
 
     @Transactional
-    public void delete(Long postId) {
+    public void delete(Long memberId, Long postId) {
         Post post = getPost(postId);
+        post.validateAuthor(memberId);
         commentRepository.deleteByPostId(postId);
         postRepository.delete(post);
     }
@@ -66,6 +72,6 @@ public class PostService {
 
     private Post getPost(Long postId) {
         return postRepository.findById(postId)
-                .orElseThrow(() -> new IllegalArgumentException("게시글이 없습니다. id=" + postId));
+                .orElseThrow(() -> new CustomException(ErrorCode.POST_NOT_FOUND));
     }
 }

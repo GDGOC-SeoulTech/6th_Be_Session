@@ -17,12 +17,6 @@ configurations {
 	compileOnly {
 		extendsFrom annotationProcessor
 	}
-	// 미리 다운로드만 합니다. 실제 Swagger 기능은 TODO 6에서 추가합니다.
-	session03Preparation {
-		canBeConsumed = false
-		canBeResolved = true
-		extendsFrom implementation, runtimeOnly
-	}
 }
 
 repositories {
@@ -32,6 +26,13 @@ repositories {
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
+	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.13.0'
+	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.13.0'
+
+	runtimeOnly 'com.h2database:h2'
 	runtimeOnly 'com.mysql:mysql-connector-j'
 	compileOnly 'org.projectlombok:lombok'
 	annotationProcessor 'org.projectlombok:lombok'
@@ -39,7 +40,7 @@ dependencies {
 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1'
 
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-	testRuntimeOnly 'com.h2database:h2'
+	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
@@ -49,10 +50,6 @@ tasks.named('test') {
 
 tasks.register('prepareSession') {
 	group = 'verification'
-	description = '세션 시작 전에 빌드·테스트하고 Swagger 라이브러리를 미리 받습니다.'
+	description = '세션 의존성을 내려받고 빌드와 테스트를 실행합니다.'
 	dependsOn tasks.named('build')
-	doLast {
-		configurations.session03Preparation.resolve()
-		logger.lifecycle('사전 빌드·테스트와 라이브러리 다운로드 완료. MySQL 실행과 POST/GET 확인은 별도로 진행하세요.')
-	}
 }
